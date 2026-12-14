@@ -302,12 +302,31 @@ static int parse_conf(char *data, size_t size, struct label *label)
 		}
 	}
 
+	extern unsigned boot_into_recovery;
+	const char *preferred_name = default_name;
+#ifdef LK2ND_DEFAULT_RECOVERY
+	preferred_name = "hlte-recovery";
+#else
+	if (boot_into_recovery) {
+		preferred_name = "hlte-recovery";
+		boot_into_recovery = 0;
+	}
+#endif
+
 	default_label = &labels[0];
 
 	for (i = 0; i < labels_count; ++i) {
-		if (!strcmp(default_name, labels[i].name)) {
+		if (!strcmp(preferred_name, labels[i].name)) {
 			default_label = &labels[i];
 			break;
+		}
+	}
+	if (preferred_name != default_name && strcmp(default_label->name, preferred_name)) {
+		for (i = 0; i < labels_count; ++i) {
+			if (!strcmp(default_name, labels[i].name)) {
+				default_label = &labels[i];
+				break;
+			}
 		}
 	}
 

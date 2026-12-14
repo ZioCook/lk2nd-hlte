@@ -4670,8 +4670,7 @@ void cmd_continue(const char *arg, void *data, unsigned sz)
 		exit_menu_keys_detection();
 #endif
 #if WITH_LK2ND_BOOT
-		if (!boot_into_recovery)
-			lk2nd_boot();
+		lk2nd_boot();
 #endif
 		boot_linux_from_mmc();
 	}
@@ -5650,11 +5649,25 @@ void aboot_init(const struct app_descriptor *app)
 #endif
 
 normal_boot:
+	{
+		extern uint8_t pm8x41_reg_read(uint32_t addr);
+		extern void pm8x41_reg_write(uint32_t addr, uint8_t val);
+		uint8_t pon_spare = pm8x41_reg_read(0x88F);
+		uint8_t pon_reason = pon_spare >> 2;
+		if (pon_reason == 1) {
+			pm8x41_reg_write(0x88F, pon_spare & 0x03);
+			boot_into_recovery = 1;
+			dprintf(INFO, "lk2nd: PMIC PON reboot-mode = recovery\n");
+		} else if (pon_reason == 2) {
+			pm8x41_reg_write(0x88F, pon_spare & 0x03);
+			boot_into_fastboot = true;
+			dprintf(INFO, "lk2nd: PMIC PON reboot-mode = bootloader\n");
+		}
+	}
 	if (!boot_into_fastboot)
 	{
 #if WITH_LK2ND_BOOT
-		if (!boot_into_recovery)
-			lk2nd_boot();
+		lk2nd_boot();
 #endif
 
 		if (target_is_emmc_boot())

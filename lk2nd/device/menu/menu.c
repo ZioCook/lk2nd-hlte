@@ -235,8 +235,8 @@ void display_fastboot_menu(void)
 		fbcon_printf_ln(SILVER, y, incr, false, " Bootloader:  %s", lk2nd_dev.bootloader);
 #endif
 
-	fbcon_printf_ln(armv8 ? GREEN : YELLOW, y, incr, false, " ARM64:  %s",
-			armv8 ? "available" : "unavailable");
+	if (armv8)
+		fbcon_printf_ln(GREEN, y, incr, false, " ARM64:  available");
 
 	/*
 	 * Loop to render the menu elements

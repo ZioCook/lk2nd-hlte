@@ -211,8 +211,13 @@ unsigned char *lk2nd_device_update_cmdline(const char *cmdline, enum boot_type b
 		cmdline = "lk2nd.compatible=" LK2ND_COMPATIBLE;
 #endif
 #if WITH_LK2ND_DEVICE_2ND
-	if (lk2nd_dev.cmdline)
-		return concat_cmdline(cmdline, lk2nd_dev.cmdline);
+	if (lk2nd_dev.cmdline) {
+		unsigned char *res = concat_cmdline(cmdline, lk2nd_dev.cmdline);
+		char *chg = strstr((char *)res, "androidboot.mode=charger");
+		if (chg)
+			memset(chg, ' ', strlen("androidboot.mode=charger"));
+		return res;
+	}
 #endif
 	return update_cmdline(cmdline);
 }
